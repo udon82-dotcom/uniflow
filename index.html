@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>UniFlow v2</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#4f7cff" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">UniFlow</p>
+        <h1 id="pageTitle">今日やること</h1>
+      </div>
+      <button class="icon-button" onclick="showPage('profile')" aria-label="個人情報">👤</button>
+      <button class="bell icon-button" onclick="showPage('notifications')" aria-label="通知">🔔<span id="badge">5</span></button>
+    </header>
+
+    <main id="home" class="page active">
+      <section class="install-banner" id="installBanner">
+        <div>
+          <b>UniFlowアプリ</b>
+          <p>ホーム画面に追加してアプリのように使えます。</p>
+        </div>
+        <button class="clickable" id="installBtn">追加</button>
+      </section>
+      <section class="summary-card urgent clickable" onclick="openAssignment('伝熱工学')">
+        <div>
+          <span class="label">最優先</span>
+          <h2>伝熱工学レポート</h2>
+          <p>締切：今日 23:59　<span class="danger">あと2時間</span></p>
+        </div>
+        <button>内容を見る</button>
+      </section>
+
+      <section class="grid">
+        <button class="tile clickable" onclick="showPage('assignments')"><span>📝</span><strong>今日の課題</strong><small>7件・締切順</small></button>
+        <button class="tile clickable" onclick="showPage('classes')"><span>📚</span><strong>今日の授業</strong><small>流体力学IIあり</small></button>
+        <button class="tile clickable" onclick="showPage('notifications')"><span>📢</span><strong>重要通知</strong><small>未読5件</small></button>
+        <button class="tile clickable" onclick="showPage('profile')"><span>👤</span><strong>個人情報</strong><small>学籍・履修・連携</small></button>
+        <button class="tile clickable" onclick="showPage('settings')"><span>⚙️</span><strong>設定</strong><small>通知時刻・ON/OFF</small></button>
+        <button class="tile clickable" onclick="showPage('calendar')"><span>📅</span><strong>カレンダー</strong><small>課題・授業・試験</small></button>
+      </section>
+
+      <section class="section">
+        <h3>今日の流れ</h3>
+        <div class="timeline">
+          <div class="clickable" onclick="openClass('流体力学II')"><b>1限</b><span>流体力学II</span><button>資料</button></div>
+          <div class="clickable" onclick="openClass('制御工学')"><b>3限</b><span>制御工学</span><button>資料</button></div>
+          <div class="clickable" onclick="openAssignment('伝熱工学')"><b>夜</b><span>伝熱工学レポート提出</span><button>確認</button></div>
+        </div>
+      </section>
+    </main>
+
+    <main id="assignments" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>今日の課題</h2>
+      <p class="hint">締切が近い順。未提出・提出済み・優先度をまとめて表示します。</p>
+      <div id="assignmentList"></div>
+    </main>
+
+    <main id="assignmentDetail" class="page">
+      <button class="back clickable" onclick="showPage('assignments')">← 課題一覧へ戻る</button>
+      <h2 id="detailTitle">課題詳細</h2>
+      <div class="status">ここは課題内容の確認画面です。提出は下の「提出する」から行います。</div>
+      <section class="section card">
+        <h3 id="detailSubTitle">課題内容</h3>
+        <p id="detailBody"></p>
+        <p><b>締切：</b><span id="detailDeadline" class="danger"></span></p>
+        <p><b>提出状況：</b><span id="detailStatus"></span></p>
+      </section>
+      <button class="primary clickable" onclick="toast('添付資料を開きました')">📄 添付資料を開く</button>
+      <button class="secondary clickable" onclick="toast('提出画面を開きました')">提出する</button>
+    </main>
+
+    <main id="classes" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>今日の授業</h2>
+      <div id="classList"></div>
+    </main>
+
+    <main id="classDetail" class="page">
+      <button class="back clickable" onclick="showPage('classes')">← 今日の授業へ戻る</button>
+      <h2 id="classTitle">授業詳細</h2>
+      <section class="section card">
+        <p><b>時間：</b><span id="classTime"></span></p>
+        <p><b>教室：</b><span id="classRoom"></span></p>
+        <p><b>資料：</b>BOX資料と連携済み</p>
+      </section>
+      <button class="primary clickable" onclick="toast('授業資料を開きました')">📚 授業資料を開く</button>
+    </main>
+
+    <main id="notifications" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>お知らせ</h2>
+      <div class="notice-header">
+        <button class="tab active clickable">未読</button>
+        <button class="tab clickable">重要</button>
+        <button class="tab clickable">すべて</button>
+      </div>
+
+      <article class="notice-card important clickable">
+        <div class="notice-top"><span class="tag red">重要</span><span class="date">7/7 08:10</span></div>
+        <h3>流体力学II：教室変更のお知らせ</h3>
+        <p>本日の授業は 5号館302教室 から 3号館201教室 に変更されました。</p>
+        <small>教務課</small>
+      </article>
+
+      <article class="notice-card important clickable">
+        <div class="notice-top"><span class="tag red">締切</span><span class="date">7/7 07:30</span></div>
+        <h3>伝熱工学レポートの締切が近づいています</h3>
+        <p>提出期限は本日23:59です。添付資料と提出状況を確認してください。</p>
+        <small>WebClass連携</small>
+      </article>
+
+      <article class="notice-card clickable">
+        <div class="notice-top"><span class="tag blue">資料更新</span><span class="date">7/6 22:15</span></div>
+        <h3>制御工学：第8回講義資料が更新されました</h3>
+        <p>周波数応答とボード線図に関する資料がBOXに追加されました。</p>
+        <small>BOX連携</small>
+      </article>
+
+      <article class="notice-card clickable">
+        <div class="notice-top"><span class="tag green">事務連絡</span><span class="date">7/6 18:40</span></div>
+        <h3>医用工学：期末試験範囲について</h3>
+        <p>電子内視鏡、NBI、3D内視鏡、ステレオビジョンが試験範囲に含まれます。</p>
+        <small>担当教員</small>
+      </article>
+
+      <article class="notice-card clickable">
+        <div class="notice-top"><span class="tag orange">要確認</span><span class="date">7/6 12:05</span></div>
+        <h3>微分方程式：小テスト実施予定</h3>
+        <p>次回授業の冒頭で1階線形微分方程式の小テストを行います。</p>
+        <small>授業連絡</small>
+      </article>
+
+      <button class="secondary clickable" onclick="markRead()">すべて既読にする</button>
+    </main>
+
+    <main id="calendar" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>カレンダー</h2>
+      <p class="hint">授業・課題締切・試験予定をまとめて確認できます。</p>
+
+      <section class="calendar-card">
+        <div class="calendar-head">
+          <button class="mini-btn clickable" onclick="changeMonth(-1)">‹</button>
+          <h3 id="calendarMonth">2026年7月</h3>
+          <button class="mini-btn clickable" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="week-row">
+          <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </section>
+
+      <section class="section">
+        <h3>選択日の予定</h3>
+        <div id="dayEvents" class="event-list"></div>
+      </section>
+
+      <section class="section">
+        <h3>今週の重要予定</h3>
+        <article class="event-card deadline clickable" onclick="openAssignment('伝熱工学')">
+          <b>伝熱工学レポート</b>
+          <p>7/7 23:59 締切</p>
+        </article>
+        <article class="event-card exam clickable">
+          <b>微分方程式 小テスト</b>
+          <p>7/10 1限</p>
+        </article>
+        <article class="event-card class-event clickable" onclick="openClass('制御工学')">
+          <b>制御工学 資料確認</b>
+          <p>7/9 3限</p>
+        </article>
+      </section>
+    </main>
+
+    <main id="settings" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>設定</h2>
+      <p class="hint">通知のON/OFF、通知時刻、リマインドタイミングをここで変更できます。</p>
+
+      <section class="section card settings-panel">
+        <h3>通知のON/OFF</h3>
+        <div class="setting-row">
+          <div><b>朝の通知</b><p>今日の授業・課題をまとめて通知</p></div>
+          <label class="switch clickable"><input id="morningToggle" type="checkbox" checked><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><b>課題リマインド</b><p>締切前に未提出課題を通知</p></div>
+          <label class="switch clickable"><input id="assignmentToggle" type="checkbox" checked><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><b>授業資料更新</b><p>BOX資料が更新された時に通知</p></div>
+          <label class="switch clickable"><input id="materialToggle" type="checkbox" checked><span></span></label>
+        </div>
+        <div class="setting-row">
+          <div><b>重要なお知らせ</b><p>教室変更・休講などを通知</p></div>
+          <label class="switch clickable"><input id="noticeToggle" type="checkbox" checked><span></span></label>
+        </div>
+      </section>
+
+      <section class="section card settings-panel">
+        <h3>通知する時間</h3>
+        <label class="input-label">朝の通知時刻
+          <input class="time-input clickable" id="morningTime" type="time" value="07:00">
+        </label>
+        <label class="input-label">夜の確認通知
+          <input class="time-input clickable" id="nightTime" type="time" value="21:00">
+        </label>
+      </section>
+
+      <section class="section card settings-panel">
+        <h3>課題リマインド</h3>
+        <div class="segmented">
+          <button class="seg-btn clickable" onclick="selectReminder(this, '30分前')">30分前</button>
+          <button class="seg-btn active clickable" onclick="selectReminder(this, '3時間前')">3時間前</button>
+          <button class="seg-btn clickable" onclick="selectReminder(this, '1日前')">1日前</button>
+        </div>
+        <p class="hint">現在の設定：<b id="reminderValue">3時間前</b></p>
+      </section>
+
+      <button class="primary clickable" onclick="saveSettings()">設定を保存</button>
+      <p id="saveMessage" class="saved"></p>
+    </main>
+
+    <main id="profile" class="page">
+      <button class="back clickable" onclick="showPage('home')">← ホームへ戻る</button>
+      <h2>個人情報</h2>
+      <section class="profile-card">
+        <div class="avatar">H</div>
+        <div>
+          <h3>〇〇 〇〇</h3>
+          <p>学籍番号：△△△△△△</p>
+          <p>機械工学科 2年</p>
+        </div>
+      </section>
+
+      <section class="section card">
+        <h3>連携中のサービス</h3>
+        <div class="info-row clickable"><span>UNIPA</span><b>連携済み</b></div>
+        <div class="info-row clickable"><span>WebClass</span><b>連携済み</b></div>
+        <div class="info-row clickable"><span>BOX</span><b>連携済み</b></div>
+      </section>
+
+      <section class="section card">
+        <h3>履修中の科目</h3>
+        <p>伝熱工学 / 熱機関 / 微分方程式 / 振動工学II / 流体力学II / 制御工学 / 医用工学</p>
+      </section>
+
+      <button class="secondary clickable" onclick="toast('個人情報の編集画面を開きました')">個人情報を編集</button>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="clickable" onclick="showPage('home')">🏠<span>ホーム</span></button>
+      <button class="clickable" onclick="showPage('assignments')">📝<span>課題</span></button>
+      <button class="clickable" onclick="showPage('classes')">📚<span>授業</span></button>
+      <button class="clickable" onclick="showPage('notifications')">📢<span>通知</span></button>
+      <button class="clickable" onclick="showPage('calendar')">📅<span>予定</span></button>
+      <button class="clickable" onclick="showPage('settings')">⚙️<span>設定</span></button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+  <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js");
+    }
+  </script>
+</body>
+</html>
